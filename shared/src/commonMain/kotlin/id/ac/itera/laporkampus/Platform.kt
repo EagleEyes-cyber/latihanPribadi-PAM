@@ -1,7 +1,6 @@
 package id.ac.itera.laporkampus
 
-interface Platform {
-    val name: String
-}
+expect fun namaPlatform(): String
 
-expect fun getPlatform(): Platform
+fun sapaan(): String =
+    "Halo, Jova Pratama Nihanda!\nNIM:124140019\nBerjalan di ${namaPlatform()}"
