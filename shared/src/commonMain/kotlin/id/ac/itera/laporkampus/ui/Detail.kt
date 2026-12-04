@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.ac.itera.laporkampus.data.Sumber
+import id.ac.itera.laporkampus.data.SumberLaporanOffline
 import id.ac.itera.laporkampus.model.Laporan
 import id.ac.itera.laporkampus.model.label
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,7 +31,7 @@ sealed interface DetailUiState {
     data class TidakDitemukan(val id: Int) : DetailUiState
 }
 
-class DetailViewModel(id: Int, sumber: Sumber<Laporan?>) : ViewModel() {
+class DetailViewModel(id: Int, sumber: SumberLaporanOffline) : ViewModel() {
     val uiState: StateFlow<DetailUiState> = sumber.pantau(id)
         .map { laporan ->
             if (laporan != null) DetailUiState.Ada(laporan)
@@ -42,6 +43,7 @@ class DetailViewModel(id: Int, sumber: Sumber<Laporan?>) : ViewModel() {
             initialValue = DetailUiState.Memuat
         )
 }
+
 
 @Composable
 fun LayarDetail(

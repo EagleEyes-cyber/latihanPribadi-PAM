@@ -12,13 +12,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun FormLaporanScreen(
+    vm: FormLaporanViewModel,
     selesai: () -> Unit = {},
-    terkirim: () -> Unit = selesai,
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() }
+    terkirim: () -> Unit = selesai
 ) {
     val state by vm.uiState.collectAsState()
 

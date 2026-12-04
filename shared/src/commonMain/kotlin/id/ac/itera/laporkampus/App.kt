@@ -1,5 +1,6 @@
 package id.ac.itera.laporkampus
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,9 +20,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import id.ac.itera.laporkampus.data.DriverFactory
 import id.ac.itera.laporkampus.data.LaporanApi
 import id.ac.itera.laporkampus.data.SumberLaporanJaringan
+import id.ac.itera.laporkampus.data.SumberLaporanOffline
 import id.ac.itera.laporkampus.data.buatClient
+import id.ac.itera.laporkampus.model.StatusLaporan
+import id.ac.itera.laporkampus.ui.daftarLaporanContoh
+import id.ac.itera.laporkampus.db.LaporKampusDb
 import id.ac.itera.laporkampus.nav.RuteAsisten
 import id.ac.itera.laporkampus.nav.RuteBeranda
 import id.ac.itera.laporkampus.nav.RuteDetail
@@ -38,15 +44,39 @@ import id.ac.itera.laporkampus.ui.LayarAsisten
 import id.ac.itera.laporkampus.ui.LayarDetail
 import id.ac.itera.laporkampus.ui.LayarProfil
 
-private val sumber = SumberLaporanJaringan(LaporanApi(buatClient()))
-
 @Composable
-fun App() = MaterialTheme {
-    LaporKampusApp()
+fun App(driverFactory: DriverFactory) = MaterialTheme {
+    val db = remember { LaporKampusDb(driverFactory.createDriver()) }
+    val sumber = remember { SumberLaporanOffline(db, LaporanApi(buatClient())) }
+    LaunchedEffect(Unit) {
+        if (db.laporanQueries.semua().executeAsList().isEmpty()) {
+            daftarLaporanContoh.forEach { laporan ->
+                val statusStr = when (laporan.status) {
+                    is StatusLaporan.Baru -> "Baru"
+                    is StatusLaporan.Diproses -> "Diproses"
+                    is StatusLaporan.Selesai -> "Selesai"
+                    is StatusLaporan.Ditolak -> "Ditolak"
+                }
+                val petugasStr = (laporan.status as? StatusLaporan.Diproses)?.petugas
+                db.laporanQueries.simpan(
+                    id = laporan.id.toLong(),
+                    judul = laporan.judul,
+                    lokasi = laporan.lokasi,
+                    status = statusStr,
+                    petugas = petugasStr
+                )
+            }
+        }
+    }
+
+    LaporKampusApp(db, sumber)
 }
 
 @Composable
-fun LaporKampusApp() {
+fun LaporKampusApp(
+    db: LaporKampusDb,
+    sumber: SumberLaporanOffline
+) {
     val nav = rememberNavController()
 
     Scaffold(
@@ -92,10 +122,10 @@ fun LaporKampusApp() {
                     DaftarViewModel(sumber)
                 }
                 FormLaporanScreen(
-                    vm = viewModel { FormLaporanViewModel(sumber) },
+                    vm = viewModel { FormLaporanViewModel(sumber, db) },
                     selesai = { nav.popBackStack() },
                     terkirim = {
-                        daftarVm.muat()
+                        daftarVm.segarkan()
                         nav.popBackStack()
                     }
                 )
