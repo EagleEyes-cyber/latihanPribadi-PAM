@@ -17,13 +17,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun FormLaporanScreen(
     selesai: () -> Unit = {},
+    terkirim: () -> Unit = selesai,
     vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() }
 ) {
     val state by vm.uiState.collectAsState()
 
     LaunchedEffect(state.pesan) {
         if (state.pesan != null) {
-            selesai()
+            terkirim()
         }
     }
 
