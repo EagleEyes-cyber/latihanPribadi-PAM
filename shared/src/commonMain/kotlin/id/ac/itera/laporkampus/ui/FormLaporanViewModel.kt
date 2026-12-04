@@ -40,6 +40,13 @@ class FormLaporanViewModel(
     fun ubahLokasi(teks: String) =
         _uiState.update { it.copy(lokasi = teks) }
 
+    fun lampirkanFoto(bytes: ByteArray?) {
+        if (bytes != null) {
+            _uiState.update { it.copy(fotoBytes = bytes, izinKameraDitolak = false) }
+        } else {
+            _uiState.update { it.copy(izinKameraDitolak = true) }
+        }
+    }
     fun kirim() {
         if (!_uiState.value.bisaKirim) return
         viewModelScope.launch {

@@ -1,17 +1,20 @@
 package id.ac.itera.laporkampus.ui
 
+import id.ac.itera.laporkampus.model.Laporan
+
 data class FormLaporanUiState(
     val judul: String = "",
     val lokasi: String = "",
+    val fotoBytes: ByteArray? = null,
+    val izinKameraDitolak: Boolean = false,
     val prioritas: Int = 3,
     val sedangMengirim: Boolean = false,
     val pesan: String? = null
 ) {
-    val galatJudul: String?
-        get() = if (judul.length in 1..2) "Minimal 3 huruf" else null
-
     val bisaKirim: Boolean
-        get() = !sedangMengirim &&
-                judul.trim().length >= 3 &&
-                lokasi.isNotBlank()
+        get() = judul.isNotBlank() &&
+                lokasi.isNotBlank() && !sedangMengirim
 }
+
+fun FormLaporanUiState.keLaporan() =
+    Laporan(0, judul, lokasi, null)
