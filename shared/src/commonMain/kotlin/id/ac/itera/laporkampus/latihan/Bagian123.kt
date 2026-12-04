@@ -78,6 +78,6 @@ suspend fun demoBagian3() {
         .collect { println("Notifikasi: $it") }
 
     SumberLaporanPalsu().pantau(7).collect {
-        println("${it.ringkas()} -> ${it.status.label()}")
+        println("${it?.ringkas()} -> ${it?.status?.label()}")
     }
 }

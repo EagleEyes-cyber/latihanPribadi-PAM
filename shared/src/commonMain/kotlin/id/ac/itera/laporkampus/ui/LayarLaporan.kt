@@ -95,3 +95,28 @@ fun LayarUtama(semua: List<Laporan>) {
         }
     }
 }
+
+@Composable
+fun LayarDaftar(
+    semua: List<Laporan>,
+    bukaDetail: (Int) -> Unit,
+    bukaForm: () -> Unit
+) {
+    val terbaru = semua.sortedByDescending { it.id }
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = bukaForm) {
+                Icon(Icons.Default.Add, contentDescription = "Buat laporan")
+            }
+        }
+    ) { padding ->
+        Column(Modifier.padding(padding)) {
+            Text(
+                "LaporKampus",
+                fontSize = 28.sp,
+                modifier = Modifier.padding(16.dp)
+            )
+            DaftarLaporan(terbaru, onPilih = { bukaDetail(it.id) })
+        }
+    }
+}
