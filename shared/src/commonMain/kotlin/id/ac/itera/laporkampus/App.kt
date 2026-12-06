@@ -43,6 +43,10 @@ import id.ac.itera.laporkampus.ui.FormLaporanViewModel
 import id.ac.itera.laporkampus.ui.LayarAsisten
 import id.ac.itera.laporkampus.ui.LayarDetail
 import id.ac.itera.laporkampus.ui.LayarProfil
+import id.ac.itera.laporkampus.ai.AsistenGemini
+import id.ac.itera.laporkampus.ai.AsistenPalsu
+import id.ac.itera.laporkampus.platform.kunciGemini
+import id.ac.itera.laporkampus.ui.AsistenViewModel
 
 @Composable
 fun App(driverFactory: DriverFactory) = MaterialTheme {
@@ -131,7 +135,20 @@ fun LaporKampusApp(
                 )
             }
             composable<RuteAsisten> {
-                LayarAsisten()
+                val asisten = remember {
+                    val kunci = kunciGemini()
+                    if (kunci.isNotBlank()) AsistenGemini(buatClient(), kunci) else AsistenPalsu()
+                }
+                LayarAsisten(
+                    vm = viewModel { AsistenViewModel(asisten) },
+                    onPakaiSaran = { saran ->
+                        db.drafQueries.simpanDraf(
+                            judul = "${saran.kategori} (${saran.urgensi})",
+                            lokasi = saran.gedung
+                        )
+                        nav.navigate(RuteForm)
+                    }
+                )
             }
             composable<RuteProfil> {
                 LayarProfil()
